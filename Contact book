@@ -1,0 +1,101 @@
+function ContactBook() {
+  const [contacts, setContacts] = useState([
+    { id: 1, name: "Alice Johnson", phone: "9876543210", email: "alice@example.com", address: "Mumbai, India" },
+    { id: 2, name: "Bob Smith", phone: "8765432109", email: "bob@example.com", address: "Delhi, India" },
+  ]);
+  const [search, setSearch] = useState("");
+  const [form, setForm] = useState({ name: "", phone: "", email: "", address: "" });
+  const [editId, setEditId] = useState(null);
+  const [view, setView] = useState("list"); // list | add
+
+  const filtered = contacts.filter(c =>
+    c.name.toLowerCase().includes(search.toLowerCase()) ||
+    c.phone.includes(search)
+  );
+
+  const save = () => {
+    if (!form.name.trim() || !form.phone.trim()) return;
+    if (editId) {
+      setContacts(contacts.map(c => c.id === editId ? { ...c, ...form } : c));
+      setEditId(null);
+    } else {
+      setContacts([...contacts, { id: Date.now(), ...form }]);
+    }
+    setForm({ name: "", phone: "", email: "", address: "" });
+    setView("list");
+  };
+
+  const startEdit = (c) => {
+    setForm({ name: c.name, phone: c.phone, email: c.email, address: c.address });
+    setEditId(c.id); setView("add");
+  };
+
+  const del = (id) => setContacts(contacts.filter(c => c.id !== id));
+
+  return (
+    <div>
+      {view === "list" ? (
+        <>
+          <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+            <Input placeholder="Search by name or phone…" value={search} onChange={e => setSearch(e.target.value)} />
+            <Btn onClick={() => { setView("add"); setEditId(null); setForm({ name: "", phone: "", email: "", address: "" }); }}>
+              + Add
+            </Btn>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 340, overflowY: "auto" }}>
+            {filtered.length === 0 && <p style={{ color: "#aaa", textAlign: "center", margin: "24px 0" }}>No contacts found.</p>}
+            {filtered.map(c => (
+              <div key={c.id} style={{
+                padding: "12px 14px", background: "#f8faf8", borderRadius: 10,
+                border: "1px solid #e5ece5", display: "flex", alignItems: "flex-start", gap: 12
+              }}>
+                <div style={{
+                  width: 40, height: 40, borderRadius: "50%", background: G,
+                  color: "#fff", display: "flex", alignItems: "center", justifyContent: "center",
+                  fontWeight: 700, fontSize: 16, flexShrink: 0
+                }}>{c.name[0].toUpperCase()}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, color: G, fontSize: 15 }}>{c.name}</div>
+                  <div style={{ color: "#555", fontSize: 13 }}>📞 {c.phone}</div>
+                  {c.email && <div style={{ color: "#555", fontSize: 13 }}>✉️ {c.email}</div>}
+                  {c.address && <div style={{ color: "#777", fontSize: 12 }}>📍 {c.address}</div>}
+                </div>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button onClick={() => startEdit(c)} style={{
+                    background: "none", border: "1px solid #cdd8cd", borderRadius: 6,
+                    padding: "4px 10px", cursor: "pointer", fontSize: 13, color: G
+                  }}>Edit</button>
+                  <button onClick={() => del(c.id)} style={{
+                    background: "none", border: "1px solid #f5c6c2", borderRadius: 6,
+                    padding: "4px 10px", cursor: "pointer", fontSize: 13, color: "#c0392b"
+                  }}>Del</button>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 10, fontSize: 13, color: "#999" }}>{contacts.length} contact{contacts.length !== 1 ? "s" : ""}</div>
+        </>
+      ) : (
+        <div>
+          <div style={{ fontWeight: 700, color: G, fontSize: 16, marginBottom: 16 }}>
+            {editId ? "Edit Contact" : "New Contact"}
+          </div>
+          {[["name", "Full Name *"], ["phone", "Phone Number *"], ["email", "Email"], ["address", "Address"]].map(([k, lbl]) => (
+            <div key={k} style={{ marginBottom: 12 }}>
+              <Label>{lbl}</Label>
+              <Input value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })}
+                placeholder={lbl.replace(" *", "")} />
+            </div>
+          ))}
+          <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
+            <Btn onClick={save} style={{ flex: 1 }}>{editId ? "Save Changes" : "Add Contact"}</Btn>
+            <button onClick={() => setView("list")} style={{
+              flex: 1, background: "#f0f0f0", border: "none", borderRadius: 8,
+              padding: "9px", cursor: "pointer", fontSize: 14, color: "#555"
+            }}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
